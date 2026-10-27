@@ -1277,7 +1277,11 @@ export function GirosPage() {
                       <p className="text-xs opacity-80">Deuda Actual</p>
                       <p className="font-semibold text-red-100">
                         {formatGiroCurrency(
-                          Math.max(0, minoristaBalanceData.creditLimit - minoristaBalanceData.availableCredit),
+                          Math.max(
+                            0,
+                            minoristaBalanceData.creditLimit -
+                              (minoristaBalanceData.availableCredit + (minoristaBalanceData.creditBalance || 0))
+                          ),
                           'COP'
                         )}
                       </p>

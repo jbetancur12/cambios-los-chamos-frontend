@@ -225,11 +225,10 @@ export function MobilePaymentForm({ onSuccess }: MobilePaymentFormProps) {
     if (minoristaBalance === null || minoristaBalanceInFavor === null) return false
 
     const amount = parseFloat(amountCop) || 0
-    const profit = getEarnedProfit() || 0
     const totalBalance = minoristaBalance + minoristaBalanceInFavor
 
-    // Check if total liquidity (including profit) is sufficient
-    return totalBalance - amount + profit < 0
+    // La ganancia no cuenta como fondos: el giro no puede superar crédito disponible + saldo a favor
+    return totalBalance < amount
   }
 
   const effectiveRate =

@@ -405,57 +405,9 @@ export function TransferForm({ onSuccess }: TransferFormProps) {
       return false
 
     const amount = parseFloat(amountInput) || 0
-    const balanceInFavor = minoristaBalanceInFavor
-    const availableCredit = minoristaBalance
 
-    const profit = amount * 0.05
-
-    let userBalance = balanceInFavor
-    let remainingAmount = amount
-    let externalDebt = 0
-
-    if (remainingAmount <= userBalance) {
-      userBalance -= remainingAmount
-      remainingAmount = 0
-    } else {
-      remainingAmount -= userBalance
-      userBalance = 0
-    }
-
-    let creditUsed = 0
-    if (remainingAmount > 0) {
-      if (remainingAmount <= availableCredit) {
-        creditUsed = remainingAmount
-        remainingAmount = 0
-      } else {
-        creditUsed = availableCredit
-        externalDebt = remainingAmount - availableCredit
-        remainingAmount = 0
-      }
-    }
-
-    let finalBalance = userBalance
-    let finalCredit = availableCredit - creditUsed
-
-    if (creditUsed === 0 && externalDebt === 0) {
-      finalBalance += profit
-    } else {
-      const paidExternalDebt = Math.min(profit, externalDebt)
-      let remainingProfit = profit - paidExternalDebt
-
-      const restoreCredit = Math.min(remainingProfit, creditUsed)
-      finalCredit += restoreCredit
-      remainingProfit -= restoreCredit
-
-      if (remainingProfit > 0) {
-        finalBalance += remainingProfit
-      }
-    }
-
-    const unpaidDebt = Math.max(0, externalDebt - profit)
-    const totalFinalBalance = finalBalance + finalCredit
-
-    return unpaidDebt > 0 || totalFinalBalance < 0
+    // La ganancia no cuenta como fondos: el giro no puede superar crédito disponible + saldo a favor
+    return amount > minoristaBalance + minoristaBalanceInFavor
   }
 
   const amountBs = calculateAmountBs()
