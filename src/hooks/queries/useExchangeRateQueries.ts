@@ -10,7 +10,12 @@ export function useCurrentExchangeRate() {
       const response = await api.get<{ rate: ExchangeRate }>('/exchange-rate/current')
       return response.rate
     },
-    ...applyDedupConfig('NORMAL'), // 5 min - tasa cambia regularmente
+    ...applyDedupConfig('NORMAL'),
+    // La tasa la cambian otros usuarios/dispositivos: debe refrescarse sola
+    staleTime: 30 * 1000,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    refetchInterval: 60 * 1000,
   })
 }
 
