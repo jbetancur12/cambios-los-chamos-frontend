@@ -24,6 +24,7 @@ export const ACCESS = {
   clientesFacturacion: ADMINS,
   calculadoraVesCompra: ADMINS,
   reportes: ['SUPER_ADMIN'] as UserRole[],
+  cierres: ['SUPER_ADMIN'] as UserRole[],
   auditoriaBeneficiarios: ['SUPER_ADMIN'] as UserRole[],
   auditoriaOculta: ADMINS,
   misReportes: ['MINORISTA'] as UserRole[],
