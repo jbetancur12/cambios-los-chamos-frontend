@@ -34,14 +34,61 @@ async function getMessagingInstance(): Promise<Messaging> {
 }
 
 async function registerFcmServiceWorker(): Promise<ServiceWorkerRegistration> {
-  return navigator.serviceWorker.register('/custom-sw/firebase-messaging-sw.js')
+  const registration = await navigator.serviceWorker.register('/custom-sw/firebase-messaging-sw.js')
+
+  // La primera vez hay que esperar a que se active: antes de eso el navegador no permite suscribirse a push
+  const worker = registration.installing ?? registration.waiting
+  if (!registration.active && worker) {
+    await new Promise<void>((resolve) => {
+      const check = () => {
+        if (worker.state === 'activated' || worker.state === 'redundant') resolve()
+      }
+      worker.addEventListener('statechange', check)
+      check()
+    })
+  }
+  return registration
 }
 
-async function saveTokenToBackend(userId: string, token: string): Promise<void> {
+// Pedidos de token en curso y último token guardado, para no repetir el trabajo en la misma sesión
+let pendingToken: Promise<string> | null = null
+let lastSaved: string | null = null
+
+/**
+ * Único punto que pide el token FCM, siempre con el service worker de Firebase. Pedirlo con otro service worker
+ * (por ejemplo el de la PWA) hace que Firebase anule el token anterior y cree uno nuevo en cada apertura de la app.
+ */
+async function fetchToken(): Promise<string> {
+  pendingToken ??= (async () => {
+    const instance = await getMessagingInstance()
+    return getToken(instance, {
+      vapidKey: VAPID_KEY,
+      serviceWorkerRegistration: await registerFcmServiceWorker(),
+    })
+  })().finally(() => {
+    pendingToken = null
+  })
+  return pendingToken
+}
+
+async function syncToken(userId: string): Promise<boolean> {
+  const token = await fetchToken()
+  if (!token) return false
+
+  const key = `${userId}:${token}`
+  if (lastSaved === key) return true
+  lastSaved = key
+  if (!(await saveTokenToBackend(userId, token))) lastSaved = null
+  return true
+}
+
+async function saveTokenToBackend(userId: string, token: string): Promise<boolean> {
   try {
     await api.post('/notifications/save-token', { userId, token })
+    return true
   } catch (error) {
     console.error('[FCM] Error en saveTokenToBackend:', error)
+    return false
   }
 }
 
@@ -56,23 +103,13 @@ export async function requestPermission(userId: string): Promise<'granted' | 'de
   }
 
   try {
-    const instance = await getMessagingInstance()
-    const registration = await registerFcmServiceWorker()
-
     const permission = await Notification.requestPermission()
     if (permission !== 'granted') {
       console.warn('[FCM] Permiso de notificaciones denegado')
       return 'denied'
     }
 
-    const token = await getToken(instance, {
-      vapidKey: VAPID_KEY,
-      serviceWorkerRegistration: registration,
-    })
-
-    if (token) {
-      await saveTokenToBackend(userId, token)
-    } else {
+    if (!(await syncToken(userId))) {
       console.warn('[FCM] No se pudo obtener el token.')
       return 'denied'
     }
@@ -93,15 +130,7 @@ export async function refreshToken(userId: string): Promise<void> {
   if (getPermissionState() !== 'granted') return
 
   try {
-    const instance = await getMessagingInstance()
-    const registration = await navigator.serviceWorker.ready
-    const token = await getToken(instance, {
-      vapidKey: VAPID_KEY,
-      serviceWorkerRegistration: registration,
-    })
-    if (token) {
-      await saveTokenToBackend(userId, token)
-    }
+    await syncToken(userId)
   } catch (error) {
     console.error('[FCM] Error refrescando token:', error)
   }

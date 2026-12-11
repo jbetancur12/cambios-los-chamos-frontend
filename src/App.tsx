@@ -67,26 +67,28 @@ function WebSocketSyncInitializer() {
 function PushInitializer() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  // Solo importa quién es el usuario: el objeto cambia cada vez que se recargan sus datos
+  const userId = user?.id
 
   // Permiso automático al iniciar sesión (mantiene comportamiento actual)
   useEffect(() => {
-    if (user) {
-      requestNotifyPermission(user.id).then(() => {
+    if (userId) {
+      requestNotifyPermission(userId).then(() => {
         emitPermissionChanged()
       })
     }
-  }, [user])
+  }, [userId])
 
   // Mensajes en primer plano (app abierta): toast + navegar al giro.
   // Se re-configura cuando el permiso cambia (ej: bell button).
   useEffect(() => {
-    if (!user) return
+    if (!userId) return
 
     let unsubscribe: (() => void) | undefined
 
     const setup = async () => {
       if (getPermissionState() !== 'granted') return
-      refreshToken(user.id)
+      refreshToken(userId)
       unsubscribe = await listenForegroundMessages((payload) => {
         const giroId = payload.data?.giro_id
 
@@ -118,7 +120,7 @@ function PushInitializer() {
       teardown()
       unsubPermission()
     }
-  }, [user, navigate])
+  }, [userId, navigate])
 
   return null
 }
