@@ -19,19 +19,22 @@ console.log("[firebase-messaging-sw.js] Firebase Messaging Service Worker Initia
 messaging.onBackgroundMessage((payload) => {
   console.log("[firebase-messaging-sw.js] Received background message:", payload)
 
+  // Firebase ya muestra por su cuenta los avisos que traen `notification`. Este usa el mismo tag (el id del giro),
+  // así que lo reemplaza en vez de duplicarlo y conserva los datos que necesita el clic.
+  const giroId = payload.data?.giro_id || payload.data?.giroId || ""
   const notificationTitle = payload.notification?.title || "Nueva notificación"
   const notificationOptions = {
     body: payload.notification?.body || "",
     icon: "/icons/icon-192x192.png",
     badge: "/icons/icon-192x192.png",
-    tag: payload.data?.giro_id || "giro-notification",
+    tag: giroId || "giro-notification",
     data: {
-      giro_id: payload.data?.giro_id || "",
+      giro_id: giroId,
       tipo: payload.data?.tipo || ""
     }
   }
 
-  self.registration.showNotification(notificationTitle, notificationOptions)
+  return self.registration.showNotification(notificationTitle, notificationOptions)
 })
 
 self.addEventListener("notificationclick", (event) => {
