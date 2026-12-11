@@ -21,6 +21,7 @@ import {
   Landmark,
   ChevronLeft,
   HandCoins,
+  CalendarCheck,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { ACCESS } from '@/lib/permissions'
@@ -81,6 +82,7 @@ const sideMenuItems: NavItem[] = [
     roles: ACCESS.calculadoraVesCompra,
   },
   { icon: BarChart3, label: 'Reportes', href: '/reportes', roles: ACCESS.reportes },
+  { icon: CalendarCheck, label: 'Cierres mensuales', href: '/cierres', roles: ACCESS.cierres },
   { icon: History, label: 'Aud. Beneficiarios', href: '/auditoria-beneficiarios', roles: ACCESS.auditoriaBeneficiarios },
   { icon: BarChart3, label: 'Mis Reportes', href: '/mis-reportes', roles: ACCESS.misReportes },
   { icon: Wallet, label: 'Transacciones', href: '/transacciones-minorista', roles: ACCESS.transaccionesMinorista },

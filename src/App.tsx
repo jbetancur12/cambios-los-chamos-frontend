@@ -21,6 +21,7 @@ import { ExchangeRatePage } from '@/pages/ExchangeRatePage'
 import { BankTransactionsPage } from '@/pages/BankTransactionsPage'
 import { BankAccountsPage } from '@/pages/BankAccountsPage'
 import { ReportsPage } from '@/pages/ReportsPage'
+import { MonthlyClosingPage } from '@/pages/MonthlyClosingPage'
 import { MinoristaReportsPage } from '@/pages/MinoristaReportsPage'
 import { MinoristaTransactionsPage } from './pages/MinoristaTransactionsPage'
 import { VerifyEmailPage } from '@/pages/VerifyEmailPage'
@@ -312,6 +313,20 @@ function App() {
                       <ErrorBoundary>
                         <DashboardLayout>
                           <BankTransactionsPage />
+                        </DashboardLayout>
+                      </ErrorBoundary>
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* Cierres mensuales */}
+                <Route
+                  path="/cierres"
+                  element={
+                    <ProtectedRoute requiredRole={ACCESS.cierres}>
+                      <ErrorBoundary>
+                        <DashboardLayout>
+                          <MonthlyClosingPage />
                         </DashboardLayout>
                       </ErrorBoundary>
                     </ProtectedRoute>
